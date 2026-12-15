@@ -6,10 +6,26 @@ import java.util.*;
 
 import static com.ringcentral.platform.metrics.scale.ExpScaleBuilder.exp;
 import static java.lang.Math.*;
+import static java.util.concurrent.TimeUnit.MICROSECONDS;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 public class ExpScaleBuilderTest {
+
+    @Test
+    public void buildWithTimeUnits() {
+        Scale scale = exp().from(1, MILLISECONDS).factor(1.5).steps(8).max(3_375, MICROSECONDS).build();
+        Scale expected = exp().from(1_000_000).factor(1.5).steps(8).max(3_375_000).build();
+
+        assertThat(scale.points(), is(expected.points()));
+        assertThat(scale.points(), is(List.of(1_000_000L, 1_500_000L, 2_250_000L, 3_375_000L)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectReversedBoundsAfterConversion() {
+        exp().from(2, MILLISECONDS).max(500, MICROSECONDS).build();
+    }
 
     @Test
     public void build() {

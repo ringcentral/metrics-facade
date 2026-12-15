@@ -23,6 +23,10 @@ public class LinearScaleBuilder implements ScaleBuilder<LinearScale> {
         return new LinearScaleBuilder();
     }
 
+    public LinearScaleBuilder from(long from, TimeUnit unit) {
+        return from(unit.toNanos(from));
+    }
+
     public LinearScaleBuilder from(long from) {
         this.from = from;
         return this;

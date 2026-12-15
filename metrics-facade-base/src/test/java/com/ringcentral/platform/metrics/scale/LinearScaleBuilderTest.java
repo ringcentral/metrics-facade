@@ -5,10 +5,20 @@ import org.junit.Test;
 import java.util.List;
 
 import static com.ringcentral.platform.metrics.scale.LinearScaleBuilder.linear;
+import static java.util.concurrent.TimeUnit.MICROSECONDS;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 public class LinearScaleBuilderTest {
+
+    @Test
+    public void buildWithTimeUnits() {
+        Scale scale = linear().from(2, MILLISECONDS).steps(125, MICROSECONDS, 3).withInf().build();
+        Scale expected = linear().from(2_000_000).steps(125_000, 3).withInf().build();
+
+        assertThat(scale.points(), is(expected.points()));
+    }
 
     @Test
     public void build() {
